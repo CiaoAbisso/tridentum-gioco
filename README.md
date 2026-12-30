@@ -1,3 +1,5 @@
+![Tridentum: i soldati del Tirolo assediano Castel Beseno di notte](immagini/tridentum.jpg)
+
 # Tridentum
 
 Gioco di strategia in tempo reale nel Trentino medievale. Si gioca da soli contro il computer o **online con gli amici**, da Windows e da Mac insieme.
@@ -8,6 +10,14 @@ Gioco di strategia in tempo reale nel Trentino medievale. Si gioca da soli contr
 - **[Mac](https://github.com/CiaoAbisso/tridentum-gioco/releases/latest/download/Tridentum-Mac.zip)**
 
 Ogni file pesa circa 300 MB. È gratis e non serve un account.
+
+## Com'è fatto
+
+![Una città del Tirolo in Val d'Adige](immagini/citta.jpg)
+
+| Un paese ladino d'inverno | La scelta del popolo |
+|---|---|
+| ![Un paese ladino sotto la neve](immagini/inverno.jpg) | ![Il menu iniziale con i quattro popoli](immagini/menu.jpg) |
 
 ## Aprirlo su Windows
 
