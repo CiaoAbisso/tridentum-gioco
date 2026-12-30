@@ -334,6 +334,25 @@ func _stage3(base: Vector2, home: Vector2i) -> void:
 	await _click(p1, MOUSE_BUTTON_RIGHT)
 	_check("un ordine manuale interrompe l'esplorazione", not sc.exploring)
 
+	# l'esploratore del computer guarda e scappa, quello di chi gioca combatte come prima
+	var spia := g.spawn_unit("esploratore", 1, _prato(base + Vector2(0, 260)))
+	var preda := g.spawn_unit("villico", 0, spia.position + Vector2(40, 0))
+	spia.prudente = true
+	await _wait(2.0)
+	_check("esploratore del computer: non attacca chi ha vicino", spia.state != Unit.S.ATTACK and preda.hp == preda.max_hp)
+	var qui: Vector2 = spia.position
+	spia.take_damage(5.0, preda)
+	await _wait(2.0)
+	_check("esploratore del computer: colpito, si allontana", spia.position.distance_to(preda.position) > qui.distance_to(preda.position) + 3.0 * Data.TILE and spia.state != Unit.S.ATTACK)
+	spia.die()
+	var mio := g.spawn_unit("esploratore", 0, _prato(base + Vector2(0, 260)))
+	var intruso := g.spawn_unit("villico", 1, mio.position + Vector2(40, 0))
+	await _wait(2.0)
+	_check("esploratore di chi gioca: si difende come prima", intruso.dead or intruso.hp < intruso.max_hp)
+	for e in [preda, mio, intruso]:
+		if Game.alive(e):
+			e.die()
+
 	# campana
 	await _key(KEY_H)
 	var tc = g.sel_own_building()

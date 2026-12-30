@@ -1,4 +1,10 @@
-# Tridentum — tappa 20: online con gli amici
+# Tridentum — tappa 21: esploratori prudenti
+
+## Novità della tappa 21
+
+- **L'esploratore del computer non si suicida più**: prima, appena vedeva un tuo villico o il municipio, li attaccava da solo e moriva in meno di un minuto. Ora guarda da lontano, non combatte, scappa se viene colpito e torna a casa se è ferito gravemente.
+- Il tuo esploratore si comporta come prima.
+- Per giocare **online** tutti devono avere questa versione.
 
 ## Novità della tappa 20
 

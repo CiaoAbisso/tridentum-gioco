@@ -32,6 +32,7 @@ var vills: Array = []
 var army: Array = []
 var counts := {}
 var scout_i := 0
+var pericoli: Array = []  # dove l'esploratore è stato colpito: [punto, ora]
 var trained := 0
 var rung := false
 var bell_t := -1000.0
@@ -477,16 +478,48 @@ func _nearest(list: Array, p: Vector2):
 
 func _scout() -> void:
 	var g := Game.inst
+	var mandato := false
 	for u in g.units:
-		if u.faction == f and u.type_id == "esploratore" and u.is_idle():
-			var p := _next_unseen()
-			if p != Vector2.INF:
-				u.cmd_move(p)
-			return
+		if u.faction != f or u.type_id != "esploratore" or u.dead:
+			continue
+		if not u.prudente:
+			u.prudente = true
+			if u.state == Unit.S.ATTACK:
+				u.cmd_stop()
+		if g.game_time - u.colpito < 2.0:
+			if pericoli.is_empty() or pericoli[-1][0].distance_to(u.position) > 4.0 * Data.TILE:
+				pericoli.append([u.position, g.game_time])
+			else:
+				pericoli[-1][1] = g.game_time
+		if mandato or not u.is_idle():
+			continue
+		mandato = true
+		var casa := Data.cell_center(g.base_cells[f])
+		# ferito: torna a casa, se ha già scoperto dove sta un avversario
+		var p := Vector2.INF if u.hp < u.max_hp * 0.4 and _known_target(casa) != null else _next_unseen(true)
+		if p != Vector2.INF:
+			u.cmd_move(p)
+		elif u.position.distance_to(casa) > 12.0 * Data.TILE:
+			var c := g.nearest_walkable(g.base_cells[f], 5, f)
+			if c.x >= 0:
+				u.cmd_move(Data.cell_center(c))
+
+
+## Posti da cui l'esploratore sta alla larga: edifici nemici già visti che tirano, e dove l'hanno appena colpito.
+func _rischioso(p: Vector2) -> bool:
+	var g := Game.inst
+	for q in pericoli:
+		if g.game_time - q[1] < 120.0 and p.distance_to(q[0]) < 8.0 * Data.TILE:
+			return true
+	for b in g.buildings:
+		if _nemico(b.faction) and not b.dead and b.d.has("range") and g.fog.knows(f, Data.cell_of(b.position)) \
+				and b.edge_distance(p) < (float(b.d["range"]) + 1.0) * Data.TILE:
+			return true
+	return false
 
 
 ## Il prossimo punto mai visto: prima le città dove l'altro popolo può vivere, poi il resto delle valli.
-func _next_unseen() -> Vector2:
+func _next_unseen(prudente := false) -> Vector2:
 	var g := Game.inst
 	var home: Vector2i = g.base_cells[f]
 	var pts: Array = Mappa.partenze().map(func(c): return c[1])
@@ -502,7 +535,7 @@ func _next_unseen() -> Vector2:
 			# un paese si guarda da lontano: dal municipio tirano frecce
 			var da_dove := c + Vector2i((Vector2(home - c).normalized() * 9.0).round()) if (scout_i + k) % pts.size() < paesi else c
 			var w := g.nearest_walkable(da_dove, 5, f)
-			if w.x >= 0:
+			if w.x >= 0 and not (prudente and _rischioso(Data.cell_center(w))):
 				scout_i = (scout_i + k + 1) % pts.size()
 				return Data.cell_center(w)
 	return Vector2.INF

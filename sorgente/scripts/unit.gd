@@ -45,6 +45,8 @@ var patrol: Array = []  # i due punti della pattuglia
 var patrol_i := 0
 var exploring := false  # esplora da solo finché non riceve un altro ordine
 var explore_tried: Array = []
+var prudente := false  # l'esploratore guidato dal computer: guarda, non combatte e scappa se colpito
+var fuga_t := -10.0  # quando ha cominciato l'ultima fuga
 var inside = null  # edificio in cui l'unità è al riparo
 var enter_target = null
 var job: Dictionary = {}  # lavoro da riprendere quando esce dal riparo
@@ -514,7 +516,7 @@ func _scan_enemy(delta: float, every: float):
 
 
 func _do_idle(delta: float) -> void:
-	if not is_military():
+	if not is_military() or prudente:
 		return
 	var e = _scan_enemy(delta, 0.8 if faction == Data.NEUTRALI else 0.4)
 	if e != null and not (type_id == "esploratore" and e.faction == Data.NEUTRALI):
@@ -683,6 +685,10 @@ func take_damage(amount: float, attacker) -> void:
 	hit_flash = 0.12
 	if dead:
 		return
+	if prudente:
+		if Game.alive(attacker) and attacker.faction != faction:
+			_scappa(attacker.position)
+		return
 	if is_military() and type_id != "ariete" and Game.alive(attacker) and attacker.faction != faction:
 		if state == S.IDLE or (state == S.MOVE and aggressive):
 			if state == S.MOVE:
@@ -692,6 +698,17 @@ func take_damage(amount: float, attacker) -> void:
 			guard_pos = position
 			fail_count = 0
 			state = S.ATTACK
+
+
+## Via da chi colpisce, senza rispondere. Se da quella parte non si passa, verso casa.
+func _scappa(da: Vector2) -> void:
+	var g := Game.inst
+	if g.game_time - fuga_t < 1.0:  # sta già scappando
+		return
+	fuga_t = g.game_time
+	var via := (position - da).normalized()
+	var c := g.nearest_walkable(Data.cell_of(position + via * 12.0 * Data.TILE), 4, faction)
+	cmd_move(Data.cell_center(c if c.x >= 0 else g.nearest_walkable(g.base_cells[faction], 5, faction)))
 
 
 ## Il maestro argentiere rende il doppio e fa lavorare meglio chi gli sta vicino.

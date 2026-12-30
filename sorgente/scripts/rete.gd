@@ -8,7 +8,7 @@ extends Node
 
 signal cambiata  # la stanza va ridisegnata
 
-const VERSIONE := "20"  # chi ha una versione diversa non può entrare: le partite non resterebbero uguali
+const VERSIONE := "21"  # chi ha una versione diversa non può entrare: le partite non resterebbero uguali
 const RIPETITORI := ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/mqtt"]
 const LETTERE := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # senza le lettere che si confondono con le cifre
 const LUNGO := 6
