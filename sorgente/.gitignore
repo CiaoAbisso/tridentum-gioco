@@ -1,0 +1,8 @@
+# Cache di Godot: si ricrea da sola alla prima apertura
+.godot/
+# Esportazioni e zip delle versioni
+/build/
+*.zip
+# File del Mac
+.DS_Store
+__MACOSX/

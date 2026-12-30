@@ -1,0 +1,49 @@
+# Costruisce il gioco per Windows e Mac partendo solo dal codice nella cartella "sorgente".
+# Alla fine stampa le impronte (sha256) e lascia i file scaricabili per 14 giorni.
+name: Costruisci dal codice
+on:
+  push:
+    branches: [main]
+    paths: ["sorgente/**", ".github/workflows/costruisci.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT: https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable
+
+jobs:
+  costruisci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica Godot
+        run: |
+          curl -fsSL -o /tmp/g.zip "${GODOT}_linux.x86_64.zip" && unzip -q /tmp/g.zip -d /tmp/g
+          curl -fsSL -o /tmp/t.tpz "${GODOT}_export_templates.tpz"
+          D=~/.local/share/godot/export_templates/4.8.stable; mkdir -p "$D"
+          unzip -qj /tmp/t.tpz templates/macos.zip templates/version.txt 'templates/windows_release_x86_64*' templates/icudt_godot.dat -d "$D"
+          mv /tmp/g/Godot_v4.8-stable_linux.x86_64 /tmp/godot
+      - name: Costruisci
+        working-directory: sorgente
+        run: |
+          mkdir -p build/windows build/mac
+          /tmp/godot --headless --import || true
+          /tmp/godot --headless --export-release Windows build/windows/Tridentum.exe
+          /tmp/godot --headless --export-release Mac build/mac/Tridentum.zip
+          test -s build/windows/Tridentum.pck && test -s build/mac/Tridentum.zip
+      - name: Impronte
+        working-directory: sorgente/build
+        run: |
+          {
+            echo '```'
+            sha256sum windows/Tridentum.exe windows/Tridentum.pck
+            echo "$(unzip -p mac/Tridentum.zip '*/Tridentum.pck' | sha256sum | cut -d' ' -f1)  mac/Tridentum.pck"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: Tridentum-Windows, path: sorgente/build/windows, retention-days: 14, compression-level: 1}
+      - uses: actions/upload-artifact@v4
+        with: {name: Tridentum-Mac, path: sorgente/build/mac, retention-days: 14, compression-level: 0}

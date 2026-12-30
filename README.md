@@ -19,6 +19,12 @@ Ogni file pesa circa 300 MB. È gratis e non serve un account.
 |---|---|
 | ![Un paese ladino sotto la neve](immagini/inverno.jpg) | ![Il menu iniziale con i quattro popoli](immagini/menu.jpg) |
 
+## Il codice
+
+Tutto il gioco è aperto da leggere: codice, disegni, mappe e suoni sono nella cartella [sorgente](sorgente). Il collegamento a internet sta in due file, [rete.gd](sorgente/scripts/rete.gd) e [mqtt.gd](sorgente/scripts/mqtt.gd): serve solo per giocare online con gli amici.
+
+Se non ti fidi del file scaricato, puoi aprire il codice con Godot, un programma gratuito, e giocare da lì: [ecco come](sorgente/README.md). GitHub costruisce anche da solo il gioco partendo da questo codice, e chiunque può [vedere il risultato](https://github.com/CiaoAbisso/tridentum-gioco/actions/workflows/costruisci.yml).
+
 ## Aprirlo su Windows
 
 1. Tasto destro sul file scaricato, poi **Estrai tutto**.
