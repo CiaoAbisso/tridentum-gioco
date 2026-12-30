@@ -1,0 +1,35 @@
+; Tridentum - tappa 20
+; Apri questa cartella con Godot 4.7 (Importa > seleziona questo file).
+
+config_version=5
+
+[application]
+
+config/name="Tridentum"
+config/version="20"
+config/description="Tappa 20: partite online da due a quattro persone, con un codice."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://arte/icona/icona.png"
+config/macos_native_icon="res://arte/icona/icona.icns"
+config/windows_native_icon="res://arte/icona/icona.ico"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/size/mode=4
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true
+
+[physics]
+
+common/physics_ticks_per_second=30
+common/physics_interpolation=true
