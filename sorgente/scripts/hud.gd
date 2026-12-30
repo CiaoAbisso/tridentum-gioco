@@ -4,7 +4,7 @@ extends CanvasLayer
 
 const BOTTOM_H := Plancia.ALTA
 
-const HELP_TEXT := """TRIDENTUM — tappa 20
+const HELP_TEXT := """TRIDENTUM — tappa 21
 Vince chi distrugge tutti gli edifici (mura e campi esclusi) e le unità di ogni avversario. Altre vittorie si attivano nel menu.
 
 MOUSE
